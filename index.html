@@ -11,6 +11,10 @@
             box-sizing: border-box;
         }
 
+        html, body {
+            height: 100%;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -79,6 +83,8 @@
         .form-group {
             display: flex;
             flex-direction: column;
+            width: 100%;
+            min-width: 0;
         }
 
         label {
@@ -94,6 +100,7 @@
             padding: 10px 12px;
             border: 1px solid #ddd;
             border-radius: 6px;
+            width: 100%;
             font-size: 14px;
             transition: border-color 0.2s;
             font-family: inherit;
@@ -203,17 +210,262 @@
             color: #555;
         }
 
-        @media (max-width: 600px) {
+        /* Large tablets and small desktops */
+        @media (max-width: 900px) {
             .container {
-                padding: 20px;
+                padding: 30px;
+                max-width: 95%;
             }
 
             h1 {
-                font-size: 22px;
+                font-size: 26px;
+            }
+        }
+
+        /* Tablets */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+                align-items: flex-start;
+            }
+
+            .container {
+                padding: 25px;
+                border-radius: 10px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 25px;
+            }
+
+            .section {
+                margin-bottom: 25px;
+            }
+
+            .probe-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+
+            .section-title {
+                font-size: 15px;
+            }
+
+            button {
+                padding: 14px 30px;
+                font-size: 16px;
+            }
+        }
+
+        /* Mobile phones */
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 25px 20px;
+                border-radius: 16px;
+            }
+
+            h1 {
+                font-size: 20px;
+                margin-bottom: 20px;
+            }
+
+            .section {
+                margin-bottom: 20px;
+            }
+
+            .section-title {
+                font-size: 14px;
+                padding-bottom: 6px;
+                margin-bottom: 12px;
             }
 
             .probe-grid {
                 grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .form-group {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .form-group label {
+                font-size: 12px;
+                margin-bottom: 4px;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            select {
+                padding: 12px 10px;
+                font-size: 16px; /* Prevents zoom on iOS */
+                width: 100%;
+                min-width: 0;
+            }
+
+            .checkbox-group {
+                gap: 12px;
+            }
+
+            input[type="checkbox"] {
+                width: 22px;
+                height: 22px;
+            }
+
+            .checkbox-group label {
+                font-size: 14px;
+            }
+
+            .prev-inputs {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            button {
+                padding: 16px 25px;
+                font-size: 16px;
+                border-radius: 8px;
+            }
+
+            .result-box {
+                padding: 15px;
+                margin-top: 20px;
+            }
+
+            .result-title {
+                font-size: 15px;
+                margin-bottom: 12px;
+            }
+
+            .summary {
+                padding: 12px;
+                font-size: 13px;
+            }
+
+            .notes-list {
+                padding: 12px;
+            }
+
+            .note-item {
+                font-size: 13px;
+                padding: 6px 0;
+            }
+
+            .probes-info {
+                font-size: 12px;
+                padding: 10px;
+                word-break: break-word;
+            }
+        }
+
+        /* Small mobile phones */
+        @media (max-width: 400px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 18px;
+                margin-bottom: 18px;
+            }
+
+            .section-title {
+                font-size: 13px;
+            }
+
+            .probe-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .form-group label {
+                font-size: 11px;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            select {
+                padding: 10px 8px;
+                font-size: 16px;
+            }
+
+            .checkbox-group label {
+                font-size: 13px;
+            }
+
+            button {
+                padding: 14px 20px;
+                font-size: 15px;
+            }
+
+            .summary,
+            .note-item,
+            .probes-info {
+                font-size: 12px;
+            }
+        }
+
+        /* Extra small phones (320px) */
+        @media (max-width: 320px) {
+            .container {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 16px;
+                margin-bottom: 15px;
+            }
+
+            .probe-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .form-group {
+                width: 100%;
+            }
+
+            .section-title {
+                font-size: 12px;
+            }
+        }
+
+        /* Landscape orientation on mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                align-items: flex-start;
+                padding: 15px;
+            }
+
+            .container {
+                margin: 0 auto;
+            }
+
+            .probe-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            button {
+                min-height: 48px;
+            }
+
+            input[type="checkbox"] {
+                min-width: 24px;
+                min-height: 24px;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            select {
+                min-height: 48px;
             }
         }
     </style>
