@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xpert MTB Decision Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .probe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .prev-inputs {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #764ba2;
+            display: none;
+        }
+
+        .prev-inputs.visible {
+            display: block;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-box.visible {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .summary {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .notes-list {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .note-item {
+            padding: 8px 0;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .note-item:before {
+            content: "→ ";
+            color: #764ba2;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .probes-info {
+            background: #f0f4ff;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .probe-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧬 Xpert MTB Decision Tool</h1>
+
+        <!-- Repeat Test Checkbox -->
+        <div class="section">
+            <div class="checkbox-group">
+                <input type="checkbox" id="repeatChk" />
+                <label for="repeatChk">Is this a repeat test?</label>
+            </div>
+        </div>
+
+        <!-- Previous Test Inputs (Hidden by default) -->
+        <div id="prevInputs" class="prev-inputs">
+            <div class="section-title">Previous (First) Test Results</div>
+            <div class="probe-grid">
+                <div class="form-group">
+                    <label>Prev A</label>
+                    <input type="text" id="prevA" placeholder="e.g., 30" />
+                </div>
+                <div class="form-group">
+                    <label>Prev B</label>
+                    <input type="text" id="prevB" placeholder="e.g., 31" />
+                </div>
+                <div class="form-group">
+                    <label>Prev C</label>
+                    <input type="text" id="prevC" placeholder="e.g., 32" />
+                </div>
+                <div class="form-group">
+                    <label>Prev D</label>
+                    <input type="text" id="prevD" placeholder="e.g., 31" />
+                </div>
+                <div class="form-group">
+                    <label>Prev E</label>
+                    <input type="text" id="prevE" placeholder="e.g., 30" />
+                </div>
+                <div class="form-group">
+                    <label>Prev SPC</label>
+                    <input type="text" id="prevSPC" placeholder="e.g., 28" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Test Inputs -->
+        <div class="section">
+            <div class="section-title">Current Test Results</div>
+            <div class="probe-grid">
+                <div class="form-group">
+                    <label>Current A</label>
+                    <input type="text" id="currA" value="32" />
+                </div>
+                <div class="form-group">
+                    <label>Current B</label>
+                    <input type="text" id="currB" value="33" />
+                </div>
+                <div class="form-group">
+                    <label>Current C</label>
+                    <input type="text" id="currC" value="34" />
+                </div>
+                <div class="form-group">
+                    <label>Current D</label>
+                    <input type="text" id="currD" value="39" />
+                </div>
+                <div class="form-group">
+                    <label>Current E</label>
+                    <input type="text" id="currE" value="33" />
+                </div>
+                <div class="form-group">
+                    <label>Current SPC</label>
+                    <input type="text" id="currSPC" value="27" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Options -->
+        <div class="section">
+            <div class="section-title">Additional Information</div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label for="prevTx">Previous Treatment Timing</label>
+                <select id="prevTx">
+                    <option value="no_history">No history / Unknown</option>
+                    <option value="before_5y">Previous treatment > 5 years ago</option>
+                    <option value="within_5y">Previous treatment within last 5 years</option>
+                </select>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="contactChk" />
+                <label for="contactChk">Recent TB contact?</label>
+            </div>
+        </div>
+
+        <!-- Run Button -->
+        <button id="runBtn">Run Analysis</button>
+
+        <!-- Results -->
+        <div id="resultBox" class="result-box">
+            <div class="result-title">Analysis Results</div>
+            <div id="resultContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============== CORE LOGIC ==============
+
+        function parseCt(x) {
+            if (x === null || x === undefined) return null;
+            if (typeof x === 'number') return x > 0 ? x : null;
+            if (typeof x === 'string') {
+                const s = x.trim().toLowerCase();
+                if (['na', 'n/a', '-', '', 'none', 'null'].includes(s)) return null;
+                try {
+                    const v = parseFloat(s);
+                    return !isNaN(v) && v > 0 ? v : null;
+                } catch {
+                    return null;
+                }
+            }
+            return null;
+        }
+
+        function getMtbLoadFromCt(ctValues) {
+            if (!ctValues || ctValues.length === 0) return null;
+            const sorted = [...ctValues].sort((a, b) => a - b);
+            const m = sorted[Math.floor(sorted.length / 2)];
+            
+            if (m < 12 || (m >= 12 && m <= 16)) return "High";
+            if (m >= 17 && m <= 22) return "Medium";
+            if (m >= 23 && m < 28) return "Low";
+            if (m >= 28) return "Very Low";
+            return null;
+        }
+
+        function isLowOrVeryLowLoad(a, b, c, d, e) {
+            const probes = [parseCt(a), parseCt(b), parseCt(c), parseCt(d), parseCt(e)];
+            const numeric = probes.filter(x => x !== null);
+            const load = getMtbLoadFromCt(numeric);
+            return load === "Low" || load === "Very Low";
+        }
+
+        function decideXpertWithRepeatRules(
+            probeA, probeB, probeC, probeD, probeE,
+            spc = null,
+            {
+                prevProbeA = null, prevProbeB = null, prevProbeC = null, prevProbeD = null, prevProbeE = null,
+                prevSpc = null,
+                isRepeatTest = false,
+                previousTreatmentTiming = "no_history",
+                recentContact = false,
+                deltaResistance = 4.0,
+                deltaBoorderlineLow = 3.5,
+                veryHighCtThreshold = 35.0,
+                veryHighCtRule = "all",
+            } = {}
+        ) {
+            // Parse current probes
+            const probes = {
+                A: parseCt(probeA),
+                B: parseCt(probeB),
+                C: parseCt(probeC),
+                D: parseCt(probeD),
+                E: parseCt(probeE),
+            };
+            const spcCt = parseCt(spc);
+            
+            const numeric = Object.values(probes).filter(v => v !== null);
+            const dropouts = Object.keys(probes).filter(k => probes[k] === null);
+
+            const mtbLoad = getMtbLoadFromCt(numeric);
+            const lowOrVerylow = mtbLoad === "Low" || mtbLoad === "Very Low";
+
+            const reasons = [];
+            const notes = [];
+            let redo = false;
+
+            // Repeat-test gating by PREVIOUS load
+            let prevLoad = null;
+            if (isRepeatTest) {
+                const prevRaw = [prevProbeA, prevProbeB, prevProbeC, prevProbeD, prevProbeE];
+                const prevNumeric = prevRaw.map(x => parseCt(x)).filter(x => x !== null);
+                prevLoad = getMtbLoadFromCt(prevNumeric);
+
+                if (!["Low", "Very Low"].includes(prevLoad)) {
+                    notes.push(`Repeat-test rules NOT applied because previous test load was: ${prevLoad}.`);
+                    isRepeatTest = false;
+                }
+            }
+
+            // Compute ΔCt max
+            let deltaCtMax = null;
+            if (numeric.length >= 2) {
+                deltaCtMax = Math.max(...numeric) - Math.min(...numeric);
+            }
+
+            // Decide REDO (ONLY for Low/Very Low)
+            if (numeric.length < 2) {
+                redo = true;
+                reasons.push("Too few probes amplified (<2).");
+            }
+
+            if (!redo && dropouts.length > 0) {
+                if (lowOrVerylow) {
+                    redo = true;
+                    reasons.push(`Probe dropout (${dropouts.join(', ')}) in low/very low load → repeat recommended.`);
+                } else {
+                    reasons.push(`Probe dropout (${dropouts.join(', ')}) in ${mtbLoad} load → resistance likely; confirm with LPA/DST.`);
+                }
+            }
+
+            if (!redo && deltaCtMax !== null) {
+                if (deltaCtMax > deltaResistance) {
+                    if (lowOrVerylow) {
+                        redo = true;
+                        reasons.push(`ΔCt_max=${deltaCtMax.toFixed(2)} (> ${deltaResistance}) in low/very low load → repeat recommended.`);
+                    } else {
+                        reasons.push(`ΔCt_max=${deltaCtMax.toFixed(2)} (> ${deltaResistance}) in ${mtbLoad} load → resistance likely; confirm with LPA/DST.`);
+                    }
+                } else if (deltaCtMax >= deltaBoorderlineLow && deltaCtMax <= deltaResistance) {
+                    if (lowOrVerylow) {
+                        redo = true;
+                        reasons.push(`ΔCt_max=${deltaCtMax.toFixed(2)} (borderline ${deltaBoorderlineLow}-${deltaResistance}) in low/very low load → repeat recommended.`);
+                    } else {
+                        reasons.push(`ΔCt_max=${deltaCtMax.toFixed(2)} borderline in ${mtbLoad} load → correlate / confirm if needed.`);
+                    }
+                }
+            }
+
+            if (!redo && numeric.length > 0) {
+                let cond = false;
+                if (veryHighCtRule === "all") {
+                    cond = numeric.every(v => v >= veryHighCtThreshold);
+                } else {
+                    cond = numeric.filter(v => v >= veryHighCtThreshold).length >= Math.ceil(numeric.length / 2);
+                }
+
+                if (cond && lowOrVerylow) {
+                    redo = true;
+                    reasons.push(`High Ct pattern (>= ${veryHighCtThreshold}) in low/very low load → repeat recommended.`);
+                }
+            }
+
+            const category = redo ? "REDO" : "OK";
+
+            // Base resistance signal
+            let resistanceSignal = "UNDETERMINED";
+            if (numeric.length < 2) {
+                resistanceSignal = "UNDETERMINED";
+            } else if (dropouts.length > 0) {
+                resistanceSignal = "LIKELY";
+            } else if (deltaCtMax === null) {
+                resistanceSignal = "UNDETERMINED";
+            } else {
+                if (deltaCtMax > deltaResistance) {
+                    resistanceSignal = "LIKELY";
+                } else if (deltaCtMax >= deltaBoorderlineLow && deltaCtMax <= deltaResistance) {
+                    resistanceSignal = "UNCERTAIN";
+                } else {
+                    resistanceSignal = "NOT_DETECTED";
+                }
+            }
+
+            // Final resistance call
+            let finalResistanceCall = "NOT_RESISTANT";
+
+            if (isRepeatTest && lowOrVerylow) {
+                if (previousTreatmentTiming === "before_5y") {
+                    notes.push("Repeat test + low/very low load + previous treatment >5y ago → result considered VALID.");
+                } else if (previousTreatmentTiming === "within_5y") {
+                    notes.push("Repeat test + low/very low load + previous treatment within 5y → PLEASE CORRELATE CLINICALLY.");
+                    finalResistanceCall = "RELATE_CLINICALLY";
+                }
+
+                if (recentContact) {
+                    finalResistanceCall = "RESISTANT";
+                    notes.push("Recent TB contact + repeat test + low/very low load → call as RESISTANT (per rule).");
+                } else {
+                    if (finalResistanceCall !== "RELATE_CLINICALLY") {
+                        finalResistanceCall = "NOT_RESISTANT";
+                    }
+                    notes.push("No recent TB contact + repeat test + low/very low load → call as NOT RESISTANT (per rule).");
+                }
+            } else {
+                if (resistanceSignal === "LIKELY") {
+                    finalResistanceCall = "RESISTANT";
+                } else if (resistanceSignal === "UNCERTAIN") {
+                    finalResistanceCall = "RELATE_CLINICALLY";
+                } else {
+                    finalResistanceCall = "NOT_RESISTANT";
+                }
+            }
+
+            if (reasons.length === 0) {
+                reasons.push("No redo trigger met.");
+            }
+
+            const summary = `${category} | MTB load: ${mtbLoad} | Probe-signal: ${resistanceSignal} | Final call: ${finalResistanceCall} | Reasons: ${reasons.join('; ')}`;
+
+            return {
+                redo,
+                category,
+                reasons,
+                deltaCtMax,
+                mtbLoad,
+                resistanceSignal,
+                finalResistanceCall,
+                notes,
+                summary,
+                probes,
+                dropouts,
+                numericProbesCount: numeric.length,
+            };
+        }
+
+        // ============== UI LOGIC ==============
+
+        const repeatChk = document.getElementById('repeatChk');
+        const prevInputs = document.getElementById('prevInputs');
+        const runBtn = document.getElementById('runBtn');
+        const resultBox = document.getElementById('resultBox');
+        const resultContent = document.getElementById('resultContent');
+
+        // Toggle previous inputs visibility
+        repeatChk.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                prevInputs.classList.add('visible');
+            } else {
+                prevInputs.classList.remove('visible');
+            }
+        });
+
+        // Run analysis
+        runBtn.addEventListener('click', () => {
+            const currA = document.getElementById('currA').value;
+            const currB = document.getElementById('currB').value;
+            const currC = document.getElementById('currC').value;
+            const currD = document.getElementById('currD').value;
+            const currE = document.getElementById('currE').value;
+            const currSPC = document.getElementById('currSPC').value;
+
+            const isRepeat = repeatChk.checked;
+            let dec;
+
+            if (isRepeat) {
+                const prevA = document.getElementById('prevA').value;
+                const prevB = document.getElementById('prevB').value;
+                const prevC = document.getElementById('prevC').value;
+                const prevD = document.getElementById('prevD').value;
+                const prevE = document.getElementById('prevE').value;
+                const prevSPC = document.getElementById('prevSPC').value;
+
+                const prevOk = isLowOrVeryLowLoad(prevA, prevB, prevC, prevD, prevE);
+
+                if (!prevOk) {
+                    const prevNumeric = [prevA, prevB, prevC, prevD, prevE]
+                        .map(x => parseCt(x))
+                        .filter(x => x !== null);
+                    const prevLoad = getMtbLoadFromCt(prevNumeric);
+
+                    dec = decideXpertWithRepeatRules(currA, currB, currC, currD, currE, currSPC, {
+                        isRepeatTest: false,
+                    });
+
+                    resultContent.innerHTML = `
+                        <div class="summary">
+                            Repeat-test rules NOT applied because previous test load was: <strong>${prevLoad}</strong>
+                        </div>
+                        <div class="summary">${dec.summary}</div>
+                    `;
+                } else {
+                    const prevTx = document.getElementById('prevTx').value;
+                    const contact = document.getElementById('contactChk').checked;
+
+                    dec = decideXpertWithRepeatRules(currA, currB, currC, currD, currE, currSPC, {
+                        prevProbeA: prevA,
+                        prevProbeB: prevB,
+                        prevProbeC: prevC,
+                        prevProbeD: prevD,
+                        prevProbeE: prevE,
+                        prevSpc: prevSPC,
+                        isRepeatTest: true,
+                        previousTreatmentTiming: prevTx,
+                        recentContact: contact,
+                    });
+
+                    // For repeat test, show only notes
+                    let notesHtml = '<div class="notes-list">';
+                    if (dec.notes.length > 0) {
+                        dec.notes.forEach(note => {
+                            notesHtml += `<div class="note-item">${note}</div>`;
+                        });
+                    }
+                    notesHtml += '</div>';
+                    resultContent.innerHTML = notesHtml;
+                }
+            } else {
+                dec = decideXpertWithRepeatRules(currA, currB, currC, currD, currE, currSPC, {
+                    isRepeatTest: false,
+                });
+
+                const probesInfo = `Parsed probes: ${JSON.stringify(dec.probes)}`;
+                resultContent.innerHTML = `
+                    <div class="summary">${dec.summary}</div>
+                    <div class="probes-info">${probesInfo}</div>
+                `;
+            }
+
+            resultBox.classList.add('visible');
+        });
+    </script>
+</body>
+</html>
